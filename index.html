@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Portfolio</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #05060a;
+            --card-bg: rgba(15, 20, 35, 0.75);
+            --neon-blue: #00d2ff;
+            --neon-glow: rgba(0, 210, 255, 0.45);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --border-color: rgba(0, 210, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(0, 102, 255, 0.12) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 25px 18px 80px;
+        }
+
+        /* Animatsiya: Ketma-ket chiqish */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-item {
+            opacity: 0;
+            animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Profile Header */
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 30px 20px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+        }
+
+        .avatar-wrapper {
+            width: 105px;
+            height: 105px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--neon-blue), #0051ff);
+            box-shadow: 0 0 25px var(--neon-glow);
+        }
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #0b0f19;
+        }
+
+        .name {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            text-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+        }
+
+        .role {
+            display: inline-block;
+            color: var(--neon-blue);
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(0, 210, 255, 0.1);
+            padding: 5px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            margin-bottom: 14px;
+        }
+
+        .bio {
+            color: var(--text-muted);
+            font-size: 14.5px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, #0099ff, #00d2ff);
+            color: #000;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 12px 26px;
+            border-radius: 14px;
+            font-size: 15px;
+            box-shadow: 0 0 20px var(--neon-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .contact-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 28px 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .section-title i {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Info & Location Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 22px;
+            border-left: 2px solid rgba(0, 210, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .timeline-item {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 16px;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -29px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 12px var(--neon-blue);
+        }
+
+        .timeline-label {
+            font-size: 12px;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .timeline-value {
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #f1f5f9;
+        }
+
+        /* Projects Grid */
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .project-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.15);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .project-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .project-tag {
+            font-size: 11px;
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--neon-blue);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .project-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--neon-blue);
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Admin Trigger Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .admin-btn {
+            background: transparent;
+            border: none;
+            color: #334155;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            padding: 8px;
+            transition: color 0.3s;
+        }
+
+        .admin-btn:hover {
+            color: var(--neon-blue);
+        }
+
+        /* Modal / Admin Panel */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            max-width: 550px;
+            margin: 10px auto 50px;
+            background: #0b0f1c;
+            border: 1px solid var(--neon-blue);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 0 40px rgba(0, 210, 255, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 12px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            color: var(--neon-blue);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            background: #05070e;
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            color: #fff;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+        }
+
+        .btn-save {
+            width: 100%;
+            background: var(--neon-blue);
+            color: #000;
+            font-weight: 700;
+            border: none;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .admin-proj-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #05070e;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .btn-del {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. Profil Qismi -->
+    <div class="profile-card animate-item" style="animation-delay: 0.1s;">
+        <div class="avatar-wrapper">
+            <img id="disp-avatar" src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" alt="Avatar">
+        </div>
+        <h1 class="name" id="disp-name">Bekhruz</h1>
+        <div class="role" id="disp-role">Full-Stack & Telegram Bot Developer</div>
+        <p class="bio" id="disp-bio">Zamonaviy Telegram botlar, Web App interfeyslar va avtomatlashtirilgan raqamli tizimlar yaratuvchisi.</p>
+        <a id="disp-tg" href="https://t.me/bhrz_x" target="_blank" class="contact-btn">
+            <i class="fa-brands fa-telegram"></i> Bog'lanish
+        </a>
+    </div>
+
+    <!-- 2. Shaxsiy Ma'lumotlar va Yashash Joylari (Ketma-ketlik) -->
+    <div class="section-title animate-item" style="animation-delay: 0.25s;">
+        <i class="fa-solid fa-user-astronaut"></i> Shaxsiy ma'lumotlar & Manzil
+    </div>
+    
+    <div class="timeline" id="info-timeline">
+        <!-- JS orqali ketma-ket to'ldiriladi -->
+    </div>
+
+    <!-- 3. Loyihalar Qismi -->
+    <div class="section-title animate-item" style="animation-delay: 0.45s;">
+        <i class="fa-solid fa-rocket"></i> Mening Loyihalarim
+    </div>
+
+    <div class="projects-list" id="projects-container">
+        <!-- JS orqali ketma-ket to'ldiriladi -->
+    </div>
+
+    <!-- Footer & Admin Kirish -->
+    <div class="footer">
+        <p>© 2026 Barcha huquqlar himoyalangan</p>
+        <button class="admin-btn" onclick="openAdminAuth()" title="Admin Panel">
+            <i class="fa-solid fa-lock"></i>
+        </button>
+    </div>
+</div>
+
+<!-- ADMIN PANEL MODAL -->
+<div class="modal" id="admin-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="color: var(--neon-blue);"><i class="fa-solid fa-sliders"></i> Admin Boshqaruv</h3>
+            <button class="close-btn" onclick="closeAdmin()">&times;</button>
+        </div>
+
+        <div class="form-group">
+            <label>Ism / Nikneym</label>
+            <input type="text" id="in-name">
+        </div>
+        <div class="form-group">
+            <label>Mutaxassislik (Rol)</label>
+            <input type="text" id="in-role">
+        </div>
+        <div class="form-group">
+            <label>Avatar Rasm URL (Link)</label>
+            <input type="text" id="in-avatar">
+        </div>
+        <div class="form-group">
+            <label>O'zingiz haqingizda (Bio)</label>
+            <textarea id="in-bio" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Telegram Havola (https://t.me/...)</label>
+            <input type="text" id="in-tg">
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 18px 0;">
+        <h4 style="margin-bottom: 12px; color: #fff;">Manzil va Shaxsiy Ma'lumotlar</h4>
+
+        <div class="form-group">
+            <label>Yashash joyi (Hozirgi)</label>
+            <input type="text" id="in-loc1">
+        </div>
+        <div class="form-group">
+            <label>Oldingi yashash joyi / Tug'ilgan joy</label>
+            <input type="text" id="in-loc2">
+        </div>
+        <div class="form-group">
+            <label>Asosiy Ko'nikmalar (Skills)</label>
+            <input type="text" id="in-skills">
+        </div>
+        <div class="form-group">
+            <label>Ish Tajribasi / Holati</label>
+            <input type="text" id="in-exp">
+        </div>
+
+        <button class="btn-save" onclick="saveProfileData()">
+            <i class="fa-solid fa-check"></i> Ma'lumotlarni Saqlash
+        </button>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 22px 0;">
+        <h4 style="margin-bottom: 12px; color: #fff;">Yangi Loyiha Qo'shish</h4>
+
+        <div class="form-group">
+            <label>Loyiha Nomi</label>
+            <input type="text" id="new-proj-title" placeholder="Masalan: Hosting Web App">
+        </div>
+        <div class="form-group">
+            <label>Texnologiya / Teg</label>
+            <input type="text" id="new-proj-tag" placeholder="Masalan: Python / HTML">
+        </div>
+        <div class="form-group">
+            <label>Qisqacha tavsif</label>
+            <textarea id="new-proj-desc" rows="2" placeholder="Loyiha haqida ma'lumot..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Loyiha Havolasi (Link)</label>
+            <input type="text" id="new-proj-link" placeholder="https://t.me/...">
+        </div>
+        <button class="btn-save" style="background: #0077ff; color: #fff;" onclick="addProject()">
+            <i class="fa-solid fa-plus"></i> Loyihani Qo'shish
+        </button>
+
+        <div style="margin-top: 20px;">
+            <label style="font-size: 13px; color: var(--text-muted); display:block; margin-bottom:8px;">Mavjud loyihalar:</label>
+            <div id="admin-projects-list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Telegram WebApp ni ishga tushirish
+    if (window.Telegram && window.Telegram.WebApp) {
+        Telegram.WebApp.ready();
+        Telegram.WebApp.expand();
+        Telegram.WebApp.setHeaderColor('#05060a');
+        Telegram.WebApp.setBackgroundColor('#05060a');
+    }
+
+    // ADMIN PAROLI (Shu yerdan o'zgartirishingiz mumkin)
+    const ADMIN_PASS = "admin123";
+
+    // Boshlang'ich standart ma'lumotlar
+    const defaultData = {
+        name: "Bekhruz",
+        role: "Telegram Bot & Web App Developer",
+        avatar: "https://cdn-icons-png.flaticon.com/512/4140/4140048.png",
+        bio: "Murakkab Telegram botlar, Web App (Mini App) interfeyslar va avtomatlashtirilgan biznes yechimlar yaratuvchisi.",
+        tg: "https://t.me/bhrz_x",
+        loc1: "O'zbekiston, Navoiy viloyati",
+        loc2: "Karmana tumani",
+        skills: "Python (Aiogram), HTML/CSS/JS, SQLite, API integratsiya",
+        exp: "2+ yillik amaliy tajriba (Frilans va Shaxsiy startaplar)",
+        projects: [
+            {
+                title: "Telegram Bot Hosting Panel",
+                tag: "Web App & Python",
+                desc: "Foydalanuvchilar o'z .py va .zip botlarini yuklab, 24/7 rejimda boshqarishi uchun maxsus Web App.",
+                link: "https://t.me/bhrz_x"
+            },
+            {
+                title: "Avtomatlashtirilgan SMM & Digital Do'kon",
+                tag: "Telegram Bot",
+                desc: "Telegram Stars, Premium va SMM xizmatlarini avtomatik sotuvchi to'lov tizimiga ulangan bot.",
+                link: "https://t.me/bhrz_x"
+            }
+        ]
+    };
+
+    // Ma'lumotlarni yuklash
+    let appData = JSON.parse(localStorage.getItem('portfolio_data_v1')) || defaultData;
+
+    function renderUI() {
+        document.getElementById('disp-name').innerText = appData.name;
+        document.getElementById('disp-role').innerText = appData.role;
+        document.getElementById('disp-avatar').src = appData.avatar;
+        document.getElementById('disp-bio').innerText = appData.bio;
+        document.getElementById('disp-tg').href = appData.tg;
+
+        // Ketma-ket ma'lumotlar (Timeline)
+        const timelineItems = [
+            { label: "Hozirgi yashash joyi", value: appData.loc1, icon: "fa-location-dot" },
+            { label: "Hudud / Tug'ilgan joy", value: appData.loc2, icon: "fa-map-pin" },
+            { label: "Texnologiyalar (Stack)", value: appData.skills, icon: "fa-code" },
+            { label: "Tajriba va Faoliyat", value: appData.exp, icon: "fa-briefcase" }
+        ];
+
+        const timelineContainer = document.getElementById('info-timeline');
+        timelineContainer.innerHTML = '';
+        timelineItems.forEach((item, index) => {
+            if (item.value && item.value.trim() !== "") {
+                const delay = 0.3 + (index * 0.12);
+                timelineContainer.innerHTML += `
+                    <div class="timeline-item animate-item" style="animation-delay: ${delay}s;">
+                        <div class="timeline-label"><i class="fa-solid ${item.icon}"></i> ${item.label}</div>
+                        <div class="timeline-value">${item.value}</div>
+                    </div>
+                `;
+            }
+        });
+
+        // Ketma-ket loyihalar
+        const projContainer = document.getElementById('projects-container');
+        projContainer.innerHTML = '';
+        appData.projects.forEach((proj, index) => {
+            const delay = 0.6 + (index * 0.15);
+            projContainer.innerHTML += `
+                <div class="project-card animate-item" style="animation-delay: ${delay}s;">
+                    <div class="project-header">
+                        <div class="project-title">${proj.title}</div>
+                        <span class="project-tag">${proj.tag}</span>
+                    </div>
+                    <p class="project-desc">${proj.desc}</p>
+                    <a href="${proj.link}" target="_blank" class="project-link">
+                        Ko'rish <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+            `;
+        });
+    }
+
+    // Admin panelga parol bilan kirish
+    function openAdminAuth() {
+        const pass = prompt("Admin parolni kiriting:");
+        if (pass === ADMIN_PASS) {
+            fillAdminInputs();
+            document.getElementById('admin-modal').classList.add('active');
+        } else if (pass !== null) {
+            alert("Parol noto'g'ri!");
+        }
+    }
+
+    function closeAdmin() {
+        document.getElementById('admin-modal').classList.remove('active');
+    }
+
+    function fillAdminInputs() {
+        document.getElementById('in-name').value = appData.name;
+        document.getElementById('in-role').value = appData.role;
+        document.getElementById('in-avatar').value = appData.avatar;
+        document.getElementById('in-bio').value = appData.bio;
+        document.getElementById('in-tg').value = appData.tg;
+        document.getElementById('in-loc1').value = appData.loc1;
+        document.getElementById('in-loc2').value = appData.loc2;
+        document.getElementById('in-skills').value = appData.skills;
+        document.getElementById('in-exp').value = appData.exp;
+        renderAdminProjects();
+    }
+
+    function saveProfileData() {
+        appData.name = document.getElementById('in-name').value;
+        appData.role = document.getElementById('in-role').value;
+        appData.avatar = document.getElementById('in-avatar').value;
+        appData.bio = document.getElementById('in-bio').value;
+        appData.tg = document.getElementById('in-tg').value;
+        appData.loc1 = document.getElementById('in-loc1').value;
+        appData.loc2 = document.getElementById('in-loc2').value;
+        appData.skills = document.getElementById('in-skills').value;
+        appData.exp = document.getElementById('in-exp').value;
+
+        localStorage.setItem('portfolio_data_v1', JSON.stringify(appData));
+        renderUI();
+        alert("Barcha ma'lumotlar muvaffaqiyatli saqlandi!");
+    }
+
+    function addProject() {
+        const title = document.getElementById('new-proj-title').value;
+        const tag = document.getElementById('new-proj-tag').value || "Loyiha";
+        const desc = document.getElementById('new-proj-desc').value;
+        const link = document.getElementById('new-proj-link').value || "#";
+
+        if (!title || !desc) {
+            alert("Loyiha nomi va tavsifini kiriting!");
+            return;
+        }
+
+        appData.projects.push({ title, tag, desc, link });
+        localStorage.setItem('portfolio_data_v1', JSON.stringify(appData));
+
+        document.getElementById('new-proj-title').value = '';
+        document.getElementById('new-proj-tag').value = '';
+        document.getElementById('new-proj-desc').value = '';
+        document.getElementById('new-proj-link').value = '';
+
+        renderAdminProjects();
+        renderUI();
+    }
+
+    function deleteProject(index) {
+        appData.projects.splice(index, 1);
+        localStorage.setItem('portfolio_data_v1', JSON.stringify(appData));
+        renderAdminProjects();
+        renderUI();
+    }
+
+    function renderAdminProjects() {
+        const list = document.getElementById('admin-projects-list');
+        list.innerHTML = '';
+        appData.projects.forEach((p, idx) => {
+            list.innerHTML += `
+                <div class="admin-proj-item">
+                    <span style="font-size:13.5px;">${p.title}</span>
+                    <button class="btn-del" onclick="deleteProject(${idx})">O'chirish</button>
+                </div>
+            `;
+        });
+    }
+
+    // Dastlabki ishga tushirish
+    renderUI();
+</script>
+
+</body>
+</html>
